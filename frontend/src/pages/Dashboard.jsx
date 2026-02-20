@@ -7,6 +7,8 @@ const Dashboard = () => {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [message, setMessage] = useState({ text: '', type: '' });
+  const [fetchingTasks, setFetchingTasks] = useState(true);
+  const [creatingTask, setCreatingTask] = useState(false);
   const { user, logout } = useContext(AuthContext);
 
   useEffect(() => {
@@ -19,17 +21,21 @@ const Dashboard = () => {
   };
 
   const fetchTasks = async () => {
+    setFetchingTasks(true);
     try {
       const { data } = await api.get('/tasks');
       setTasks(data);
     } catch (error) {
       showMessage('Error fetching tasks', 'error');
+    } finally {
+      setFetchingTasks(false);
     }
   };
 
   const createTask = async (e) => {
     e.preventDefault();
     if (!title.trim()) return;
+    setCreatingTask(true);
     try {
       const { data } = await api.post('/tasks', { title, description });
       setTasks([...tasks, data]);
@@ -38,6 +44,8 @@ const Dashboard = () => {
       showMessage('Task created successfully!');
     } catch (error) {
       showMessage('Error creating task', 'error');
+    } finally {
+      setCreatingTask(false);
     }
   };
 
@@ -108,19 +116,32 @@ const Dashboard = () => {
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               required
-              className="flex-1 px-4 py-3 bg-white/5 border border-white/10 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
+              disabled={creatingTask}
+              className="flex-1 px-4 py-3 bg-white/5 border border-white/10 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition disabled:opacity-50"
             />
             <input
               placeholder="Description (optional)"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="flex-1 px-4 py-3 bg-white/5 border border-white/10 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
+              disabled={creatingTask}
+              className="flex-1 px-4 py-3 bg-white/5 border border-white/10 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition disabled:opacity-50"
             />
             <button
               type="submit"
-              className="px-6 py-3 bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-700 hover:to-cyan-700 text-white font-semibold rounded-lg shadow-lg hover:shadow-blue-500/25 transition-all duration-200 whitespace-nowrap"
+              disabled={creatingTask}
+              className="px-6 py-3 bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-700 hover:to-cyan-700 text-white font-semibold rounded-lg shadow-lg hover:shadow-blue-500/25 transition-all duration-200 whitespace-nowrap disabled:opacity-70 disabled:cursor-not-allowed flex items-center justify-center gap-2"
             >
-              + Add Task
+              {creatingTask ? (
+                <>
+                  <svg className="animate-spin h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+                  </svg>
+                  Adding...
+                </>
+              ) : (
+                '+ Add Task'
+              )}
             </button>
           </form>
         </div>
@@ -129,10 +150,19 @@ const Dashboard = () => {
         <div className="space-y-3">
           <h2 className="text-lg font-semibold text-white mb-4">
             {user?.role === 'admin' ? 'All Tasks' : 'Your Tasks'}
-            <span className="ml-2 text-sm text-gray-400 font-normal">({tasks.length})</span>
+            {!fetchingTasks && <span className="ml-2 text-sm text-gray-400 font-normal">({tasks.length})</span>}
           </h2>
 
-          {tasks.length === 0 ? (
+          {fetchingTasks ? (
+            <div className="bg-white/5 rounded-2xl p-12 text-center border border-white/10">
+              <svg className="animate-spin h-10 w-10 text-blue-400 mx-auto mb-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+              </svg>
+              <p className="text-gray-400 text-lg">Loading tasks...</p>
+              <p className="text-gray-500 text-xs mt-2 animate-pulse">Server may take a moment to wake up on first request</p>
+            </div>
+          ) : tasks.length === 0 ? (
             <div className="bg-white/5 rounded-2xl p-12 text-center border border-white/10">
               <p className="text-gray-400 text-lg">No tasks yet. Create one above!</p>
             </div>
