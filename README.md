@@ -1,6 +1,23 @@
 # Primetrade.ai Backend Assignment
 
-A complete full-stack application with a scalable REST API and a functional React frontend.
+A production-ready backend system with authentication, role-based access control, and scalable REST APIs, along with a minimal frontend for interaction.
+
+## Live Demo
+
+**Frontend:** [https://primetrade-ai-assignment-mocha.vercel.app/login](https://primetrade-ai-assignment-mocha.vercel.app/login)  
+**Backend:** [https://primetrade-ai-assignment-m5mr.onrender.com](https://primetrade-ai-assignment-m5mr.onrender.com/)  
+
+> **Note:** Backend may take ~1–2 minutes on first request due to Render cold start.
+
+## Features
+
+- JWT Authentication
+- Role-Based Access Control (User/Admin)
+- Secure Password Hashing (bcrypt)
+- RESTful CRUD APIs
+- Swagger API Documentation
+- Protected Routes
+- Modular & Scalable Architecture
 
 ## Tech Stack
 
@@ -72,6 +89,19 @@ A complete full-stack application with a scalable REST API and a functional Reac
 - `PUT /api/v1/tasks/:id` - Update a task
 - `DELETE /api/v1/tasks/:id` - Delete a task
 
+### Health Check
+- `GET /api/v1/health` - Server status and uptime
+
+## Authorization
+
+Include JWT token in headers for all protected routes:
+
+```
+Authorization: Bearer <your_token>
+```
+
+JWT tokens are returned upon successful login or registration.
+
 ## Roles
 - **User**: Can manage their own tasks.
 - **Admin**: Can view and manage all tasks.
@@ -82,6 +112,7 @@ The system is designed with a modular architecture (Controllers, Routes, Service
 - **Caching**: Implement Redis for caching `GET /tasks` responses.
 - **Load Balancing**: Use Nginx or cloud load balancers to distribute traffic across multiple instances.
 - **Docker**: Containerize backend and frontend for consistent deployment.
+- **Database Indexing**: Indexing can be applied on user and task fields for faster queries.
 
 ## Folder Structure
 ```
